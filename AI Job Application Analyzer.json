@@ -1,0 +1,247 @@
+{
+  "name": "AI Job Application Analyzer",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9191166f-d131-448b-9403-e881e0cd997f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "572f2cc6-cdfc-4be3-911f-d7b1dfbbb2e8",
+              "name": "application_text",
+              "value": "My name is Aisha . I have 3 years of experience in Python,SQL and Power Bi . I am applying for Data Analyst role ",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5d0e1854-6b2d-4d43-b526-715a9afad941",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a job application assistant.\n\nRead the following job application:\n{{$json.application_text}}\n\nExtract the following details:\n1. Candidate name\n2. Experience\n3. Skills\n4. Applied job role\n\nReturn the result in JSON format only .Do not use Markdown code fences"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1d634190-4f22-4cdf-8a15-16ac80590c20",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "tFFA92JWmn5dSqcL",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10530e78-e678-41cd-8b7f-c880eab1582f",
+              "name": "candidate_name",
+              "value": "={{ JSON.parse($json.content.parts[0].text)[\"Candidate name\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "2ebbb795-956a-467d-b86a-8c4c83bcda0d",
+              "name": "experience",
+              "value": "={{ JSON.parse($json.content.parts[0].text)[\"Experience\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "6b43bef6-44b6-48a0-9f5d-ebf7a2f337e2",
+              "name": "skills ",
+              "value": "={{ JSON.parse($json.content.parts[0].text)[\"Skills\"].join(\" , \") }}",
+              "type": "string"
+            },
+            {
+              "id": "36a9ae96-2ed8-4cbe-8d79-ad538850eb5c",
+              "name": "applied_job_role",
+              "value": "={{ JSON.parse($json.content.parts[0].text)[\"Applied job role\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        800,
+        0
+      ],
+      "id": "cddd0dfd-4182-4ecb-9009-c8947a5b15bd",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "TtjWp8nRPogNBiva",
+          "mode": "list",
+          "cachedResultName": "Job_Application",
+          "cachedResultUrl": "/projects/6vBno86FBYPCFkAe/datatables/TtjWp8nRPogNBiva"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "candidate_name": "={{ $json.candidate_name }}",
+            "experience": "={{ $json.experience }}",
+            "skills": "={{ $json['skills '] }}",
+            "applied_job_role": "={{ $json.applied_job_role }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "candidate_name",
+              "displayName": "candidate_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "experience",
+              "displayName": "experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "skills",
+              "displayName": "skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "applied_job_role",
+              "displayName": "applied_job_role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "198a4aaf-7f8e-48e5-9ad2-a2d024c36434",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f8f928cf-e12b-4e18-ad57-66dbb09034c0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cc95947ffb21b3c58fdb4a4b2f2856b05111c90e3eab0d20459d7005495275c"
+  },
+  "nodeGroups": [],
+  "id": "Kdugsk5ydJHt5r8M",
+  "tags": []
+}
